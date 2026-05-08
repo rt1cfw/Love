@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <title>Love Forever</title>
+    <style>
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: black;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        canvas {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="heartCanvas"></canvas>
+
+    <script>
+        const canvas = document.getElementById('heartCanvas');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const text = "I love you";
+        const particles = [];
+        const particleCount = 100; // عدد الجمل في القلب
+
+        function getHeartPoint(t) {
+            // معادلة رسم منحنى القلب الرياضية
+            let x = 16 * Math.pow(Math.sin(t), 3);
+            let y = -(13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t));
+            return { x: x * 15, y: y * 15 };
+        }
+
+        class Particle {
+            constructor(t) {
+                this.t = t;
+                this.pos = getHeartPoint(this.t);
+                this.offset = Math.random() * Math.PI * 2;
+                this.fontSize = Math.random() * 10 + 10;
+            }
+
+            draw() {
+                // إضافة حركة بسيطة "نبض"
+                let pulse = Math.sin(Date.now() * 0.002 + this.offset) * 5;
+                let x = this.pos.x + (this.pos.x / 10) * pulse + canvas.width / 2;
+                let y = this.pos.y + (this.pos.y / 10) * pulse + canvas.height / 2;
+
+                ctx.fillStyle = "#ff0000";
+                ctx.font = `${this.fontSize}px Arial`;
+                
+                // تدوير النص ليتناسب مع شكل القلب
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(this.t + Math.PI / 2);
+                ctx.fillText(text, 0, 0);
+                ctx.restore();
+            }
+        }
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle((i / particleCount) * Math.PI * 2));
+        }
+
+        function animate() {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.1)"; // تأثير التلاشي (Tail)
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            particles.forEach(p => p.draw());
+
+            requestAnimationFrame(animate);
+        }
+
+        animate();
+
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
